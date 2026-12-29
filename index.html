@@ -608,7 +608,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v14-20261229-1506';
+  const BUILD = 'v15-20261229-1511';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -1654,6 +1654,15 @@ button{font-family:inherit}
           const first = body[0].trim();
           const bm = first.match(NAME);
           if (bm && first.length < 90 && !/[<>{}=;]/.test(first)) { path = bm[1]; body = body.slice(1); }
+        }
+        if (!path) {
+          const h = header.toLowerCase();
+          if (h.includes('html')) path = 'index.html';
+          else if (h.includes('css')) path = 'style.css';
+          else if (h.includes('javascript') || h === 'js') path = 'app.js';
+          else if (h.includes('python') || h === 'py') path = 'main.py';
+          else if (h.includes('json')) path = 'data.json';
+          else if (h.includes('markdown') || h === 'md') path = 'notes.md';
         }
         if (!path) continue;
         const code = body.join('\n').replace(/\s+$/, '');
