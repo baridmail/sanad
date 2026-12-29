@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
 <title>سند — مساعدك اللي بيفهمك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -391,6 +393,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
+  const BUILD = 'v7-20261229-1445';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -916,7 +919,23 @@ button{font-family:inherit}
   });
 
   /* ---------- boot ---------- */
+  async function checkBuild() {
+    try {
+      const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j && j.build && j.build !== BUILD) {
+        const u = new URL(location.href);
+        if (u.searchParams.get('b') !== j.build) {
+          u.searchParams.set('b', j.build);
+          location.replace(u.toString());
+        }
+      }
+    } catch (e) { /* offline or missing file */ }
+  }
+
   async function boot() {
+    checkBuild();
     store.load();
     applyTheme(store.data.theme === 'dark' ? 'dark' : 'light');
     renderMessages();
