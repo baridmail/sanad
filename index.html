@@ -608,7 +608,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v13-20261229-1503';
+  const BUILD = 'v14-20261229-1506';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -1639,13 +1639,26 @@ button{font-family:inherit}
 
     async function applyFromMessage(text) {
       if (!P) return 0;
-      const re = /```[ \t]*(?:file:|filename=|path:)?([\w./-]+\.(?:html|css|js|json|md|txt|py|ts|jsx|svg))\s*\n([\s\S]*?)```/g;
-      let m, applied = 0;
-      while ((m = re.exec(text))) {
-        const path = m[1].replace(/^\/+/, '');
-        const code = m[2].replace(/\s+$/, '');
-        if (!path || !code) continue;
-        await P.files.put(path, code);
+      const NAME = /([\w./-]+\.(?:html|css|js|json|md|txt|py|ts|jsx|svg))\b/;
+      const parts = String(text).split(/```/);
+      let applied = 0;
+      for (let i = 1; i < parts.length; i += 2) {
+        const raw = parts[i].replace(/^\n/, '');
+        const lines = raw.split('\n');
+        const header = (lines[0] || '').trim();
+        let body = lines.slice(1);
+        let path = null;
+        const hm = header.match(NAME);
+        if (hm) path = hm[1];
+        else if (body.length) {
+          const first = body[0].trim();
+          const bm = first.match(NAME);
+          if (bm && first.length < 90 && !/[<>{}=;]/.test(first)) { path = bm[1]; body = body.slice(1); }
+        }
+        if (!path) continue;
+        const code = body.join('\n').replace(/\s+$/, '');
+        if (!code) continue;
+        await P.files.put(path.replace(/^\/+/, ''), code);
         applied++;
       }
       if (applied) { await refresh(); toast('اتكتب ' + applied + ' ملف في المشروع'); }
