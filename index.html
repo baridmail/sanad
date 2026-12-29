@@ -148,10 +148,22 @@ button{font-family:inherit}
   display:flex;align-items:center;justify-content:space-between;
   padding:7px 12px;background:#182238;color:#c9d4ee;font-size:12px;
 }
+.codeblock .cb-btns{display:flex;gap:6px}
 .codeblock .cb-head button{
   background:transparent;border:1px solid #2b3a58;color:#c9d4ee;
   border-radius:8px;padding:2px 10px;font-size:12px;cursor:pointer;
 }
+.codeblock .cb-head button[data-run-code]{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+.codeblock .cb-head button[disabled]{opacity:.55}
+.run-out{
+  margin:0;padding:10px 12px;border-top:1px solid #22304a;
+  background:#0a1120;color:#cfe0ff;font-size:12.5px;line-height:1.6;
+  direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;
+  max-height:260px;overflow:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.run-out[data-err]{color:#ffb4b4}
+.run-out[data-ok]{color:#bfe8c8}
 .codeblock pre{
   margin:0;padding:12px;overflow-x:auto;direction:ltr;text-align:left;
   color:#e6ecff;font-size:13px;line-height:1.6;
@@ -393,7 +405,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v8-20261229-1443';
+  const BUILD = 'v9-20261229-1450';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -510,8 +522,9 @@ button{font-family:inherit}
         const nl = raw.indexOf('\n');
         const lang = nl > -1 ? raw.slice(0, nl).trim() : '';
         const code = nl > -1 ? raw.slice(nl + 1) : raw;
-        out += '<div class="codeblock"><div class="cb-head"><span>' + esc(lang || 'code') +
-          '</span><button data-copy-code>نسخ</button></div><pre><code>' + esc(code.replace(/\n$/, '')) + '</code></pre></div>';
+        out += '<div class="codeblock"><div class="cb-head"><span class="cb-lang">' + esc(lang || 'code') +
+          '</span><span class="cb-btns"><button data-copy-code>نسخ</button><button data-run-code>شغّل</button></span></div>' +
+          '<pre><code>' + esc(code.replace(/\n$/, '')) + '</code></pre><div class="run-out" hidden></div></div>';
       } else {
         out += block(parts[i]);
       }
@@ -909,6 +922,190 @@ button{font-family:inherit}
     store.save();
   }
   $('#btnTheme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+  /* ---------- code execution (in the page, free) ---------- */
+  const RUN = (() => {
+    const PY_VER = '0.27.7';
+    const PY_BASE = 'https://cdn.jsdelivr.net/pyodide/v' + PY_VER + '/full/';
+    let pyPromise = null;
+    let pyodide = null;
+    const vfs = Object.create(null);
+    vfs['/'] = null;
+    let cwd = '/home';
+
+    function loadPy(status) {
+      if (pyPromise) return pyPromise;
+      pyPromise = new Promise((resolve, reject) => {
+        status('بجهّز بايثون… أول مرة بس، ممكن تاخد ثواني');
+        const sc = document.createElement('script');
+        sc.src = PY_BASE + 'pyodide.js';
+        sc.onload = () => {
+          window.loadPyodide({ indexURL: PY_BASE }).then((py) => {
+            pyodide = py;
+            status('بايثون جاهز');
+            setTimeout(() => status(''), 1200);
+            resolve(py);
+          }).catch(reject);
+        };
+        sc.onerror = () => reject(new Error('تعذّر تحميل بايثون'));
+        document.head.appendChild(sc);
+      });
+      return pyPromise;
+    }
+
+    function withTimeout(promise, ms, onTimeout) {
+      return new Promise((resolve, reject) => {
+        const t = setTimeout(() => { try { onTimeout && onTimeout(); } catch (e) {} reject(new Error('الوقت خلص (' + Math.round(ms / 1000) + ' ثانية)')); }, ms);
+        promise.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+      });
+    }
+
+    async function python(code, write, status) {
+      const py = await loadPy(status);
+      py.setStdout({ batched: (t) => write(t + '\n', 'out') });
+      py.setStderr({ batched: (t) => write(t + '\n', 'err') });
+      const t0 = Date.now();
+      await withTimeout(py.runPythonAsync(code), 20000);
+      return Date.now() - t0;
+    }
+
+    function js(code, write) {
+      return new Promise((resolve, reject) => {
+        const src = `
+          const fmt = (a) => a.map(x => { try { return typeof x === 'string' ? x : JSON.stringify(x); } catch (e) { return String(x); } }).join(' ');
+          const out = (...a) => self.postMessage({ k: 'out', t: fmt(a) + '\\n' });
+          console.log = out; console.info = out; console.warn = out; console.debug = out;
+          console.error = (...a) => self.postMessage({ k: 'err', t: fmt(a) + '\\n' });
+          self.onerror = (e) => { self.postMessage({ k: 'err', t: String(e) + '\\n' }); };
+          try { ${code}\n } catch (e) { self.postMessage({ k: 'err', t: (e && e.stack ? e.stack : String(e)) + '\\n' }); }
+          self.postMessage({ k: 'done' });
+        `;
+        const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        const w = new Worker(url);
+        const t0 = Date.now();
+        let done = false;
+        const finish = (fn, arg) => { if (done) return; done = true; clearTimeout(timer); try { w.terminate(); } catch (e) {} URL.revokeObjectURL(url); fn(arg); };
+        const timer = setTimeout(() => finish(reject, new Error('الوقت خلص (8 ثواني)')), 8000);
+        w.onmessage = (e) => {
+          const d = e.data || {};
+          if (d.k === 'done') finish(resolve, Date.now() - t0);
+          else write(d.t, d.k === 'err' ? 'err' : 'out');
+        };
+        w.onerror = (e) => { write((e.message || 'خطأ') + '\n', 'err'); finish(resolve, Date.now() - t0); };
+      });
+    }
+
+    function bash(code, write) {
+      const t0 = Date.now();
+      const lines = code.split('\n');
+      const resolvePath = (p) => {
+        if (!p) return cwd;
+        if (p.startsWith('/')) return p.replace(/\/+$/, '') || '/';
+        return (cwd.replace(/\/$/, '') + '/' + p).replace(/\/+$/, '') || '/';
+      };
+      const dirOf = (p) => p.slice(0, p.lastIndexOf('/')) || '/';
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) continue;
+        let redirect = null;
+        let cmdline = line;
+        const m = line.match(/^(.*?)\s*>\s*(\S+)$/);
+        if (m) { cmdline = m[1]; redirect = resolvePath(m[2]); }
+        const parts = cmdline.match(/(?:"[^"]*"|'[^']*'|\S+)/g) || [];
+        const cmd = parts.shift();
+        const args = parts.map((x) => x.replace(/^["']|["']$/g, ''));
+        const emit = (t) => { if (redirect) { vfs[redirect] = (vfs[redirect] || '') + t; } else write(t, 'out'); };
+        switch (cmd) {
+          case 'echo': emit(args.join(' ') + '\n'); break;
+          case 'pwd': emit(cwd + '\n'); break;
+          case 'whoami': emit('user\n'); break;
+          case 'uname': emit('WebPage\n'); break;
+          case 'date': emit(new Date().toString() + '\n'); break;
+          case 'ls': {
+            const dir = resolvePath(args[0] || '.');
+            const names = Object.keys(vfs).filter((p) => p !== '/' && dirOf(p) === dir);
+            emit(names.length ? names.map((p) => p.split('/').pop()).sort().join('  ') + '\n' : '');
+            break;
+          }
+          case 'cat': {
+            if (!args[0]) { write('cat: محتاج اسم ملف\n', 'err'); break; }
+            const p = resolvePath(args[0]);
+            if (vfs[p] == null) write('cat: ' + args[0] + ': مفيش الملف ده\n', 'err');
+            else emit(vfs[p]);
+            break;
+          }
+          case 'touch': {
+            for (const a of args) { const p = resolvePath(a); if (vfs[p] == null) vfs[p] = ''; }
+            break;
+          }
+          case 'mkdir': {
+            for (const a of args) { const p = resolvePath(a); if (vfs[p] == null) vfs[p] = null; }
+            break;
+          }
+          case 'cd': { cwd = resolvePath(args[0] || '/home'); break; }
+          case 'rm': {
+            for (const a of args) { const p = resolvePath(a); delete vfs[p]; }
+            break;
+          }
+          case 'clear': break;
+          default:
+            write(cmd + ': الأمر ده مش متاح في الصفحة. المتاح: echo, ls, cat, touch, mkdir, cd, pwd, rm, date, whoami, uname\n', 'err');
+        }
+      }
+      return Date.now() - t0;
+    }
+
+    async function run(lang, code, write, status) {
+      const l = String(lang || '').toLowerCase();
+      if (['python', 'py', 'python3'].includes(l)) return python(code, write, status);
+      if (['js', 'javascript', 'node', 'nodejs'].includes(l)) return js(code, write);
+      if (['bash', 'sh', 'shell', 'console', 'zsh'].includes(l)) return bash(code, write);
+      throw new Error('التشغيل متاح لبايثون وجافاسكريبت وباش. غيّر اسم اللغة في البلوك.');
+    }
+
+    return { run };
+  })();
+
+  /* ---------- run button (delegated) ---------- */
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-run-code]');
+    if (!btn) return;
+    const block = btn.closest('.codeblock');
+    if (!block) return;
+    const codeEl = block.querySelector('pre code');
+    const langEl = block.querySelector('.cb-lang');
+    const out = block.querySelector('.run-out');
+    const code = codeEl ? codeEl.textContent : '';
+    const lang = langEl ? langEl.textContent.trim() : '';
+    out.hidden = false;
+    out.className = 'run-out';
+    out.textContent = '';
+    btn.disabled = true;
+    const t0 = Date.now();
+    let buf = '';
+    const write = (t, kind) => {
+      buf += t;
+      out.textContent = buf;
+      out.scrollTop = out.scrollHeight;
+      if (kind === 'err') out.dataset.err = '1';
+    };
+    const status = (t) => {
+      if (!t) { out.dataset.status = ''; return; }
+      out.hidden = false;
+      out.textContent = buf + (buf ? '\n' : '') + '… ' + t;
+    };
+    try {
+      const ms = await RUN.run(lang, code, write, status);
+      const secs = ((Date.now() - t0) / 1000).toFixed(1);
+      out.textContent = (buf || '(مفيش مخرجات)') + '\n— خلص في ' + secs + ' ثانية';
+      out.dataset.ok = '1';
+    } catch (err) {
+      out.textContent = (buf ? buf + '\n' : '') + '⚠ ' + (err && err.message ? err.message : 'حصل خطأ');
+      out.dataset.err = '1';
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ---------- code copy (delegated) ---------- */
   document.addEventListener('click', (e) => {
