@@ -442,7 +442,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v10-20261229-1453';
+  const BUILD = 'v11-20261229-1458';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -1111,9 +1111,28 @@ button{font-family:inherit}
       return { text: csv, rows, sheet: name, sheets: wb.SheetNames.length };
     }
 
+    async function upscale(file) {
+      try {
+        const bmp = await createImageBitmap(file);
+        const target = 1600;
+        const scale = Math.max(1, Math.min(3, target / bmp.width));
+        if (scale <= 1.05) { URL.revokeObjectURL; return null; }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bmp.width * scale);
+        canvas.height = Math.round(bmp.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/png');
+      } catch (e) { return null; }
+    }
+
     async function image(file, onStatus) {
       await script(CDN.tesseract, 'tesseract');
-      const url = URL.createObjectURL(file);
+      onStatus('بجهّز الصورة…');
+      const big = await upscale(file);
+      const url = big || URL.createObjectURL(file);
       try {
         const worker = await window.Tesseract.createWorker('ara+eng', 1, {
           logger: (m) => { if (m.status === 'recognizing text') onStatus('بقرا الصورة… ' + Math.round(m.progress * 100) + '%'); }
@@ -1121,7 +1140,7 @@ button{font-family:inherit}
         const out = await worker.recognize(url);
         await worker.terminate();
         return { text: (out.data.text || '').trim(), ocr: true };
-      } finally { URL.revokeObjectURL(url); }
+      } finally { if (!big) URL.revokeObjectURL(url); }
     }
 
     async function read(file, onStatus) {
