@@ -336,6 +336,43 @@ button{font-family:inherit}
 .msg.user .file-card .sub{color:rgba(255,255,255,.85)}
 .msg.user .file-card .nm{color:#fff}
 
+/* projects */
+.proj-sheet{max-height:92vh}
+.proj-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.proj-tools button{
+  border:1px solid var(--line);background:var(--card-2);color:var(--ink);
+  border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer;
+}
+.proj-files{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;min-height:8px}
+.proj-files button{
+  border:1px solid var(--line);background:var(--card);border-radius:10px;
+  padding:6px 10px;font-size:12.5px;cursor:pointer;color:var(--ink);
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.proj-files button.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.proj-editor{display:flex;flex-direction:column;gap:8px}
+.proj-editor input{
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;
+  background:var(--card);color:var(--ink);font-family:inherit;direction:ltr;text-align:left;
+}
+.proj-editor textarea{
+  border:1px solid var(--line);border-radius:12px;padding:10px;min-height:190px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+  line-height:1.6;background:var(--card);color:var(--ink);direction:ltr;text-align:left;resize:vertical;
+}
+.proj-actions{display:flex;gap:8px}
+.proj-actions button{
+  flex:1;border:0;border-radius:12px;padding:10px;font-size:14px;font-weight:600;cursor:pointer;
+}
+#projSave{background:var(--blue);color:#fff}
+#projDel{background:var(--card-2);color:#e05252;border:1px solid var(--line)}
+.proj-note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+.proj-frame{width:100%;height:320px;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff}
+.apply-btn{
+  border:1px solid var(--blue);color:var(--blue);background:transparent;
+  border-radius:9px;padding:4px 10px;font-size:12.5px;cursor:pointer;margin-top:6px;
+}
+
 </style>
 </head>
 <body>
@@ -351,6 +388,9 @@ button{font-family:inherit}
   <div class="topbar-actions">
     <button class="icon-btn" id="btnTheme" aria-label="الوضع الليلي">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <button class="icon-btn" id="btnProj" aria-label="المشروع">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17z"/></svg>
     </button>
     <button class="icon-btn" id="btnNew" aria-label="محادثة جديدة">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -443,15 +483,132 @@ button{font-family:inherit}
   </div>
 </div>
 
+<div class="sheet" id="projSheet" aria-hidden="true">
+  <div class="sheet-card proj-sheet">
+    <div class="sheet-head">
+      <h2>المشروع</h2>
+      <button class="icon-btn" id="projClose" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="proj-tools">
+      <button id="projPreview">▶ معاينة</button>
+      <button id="projZip">⤓ zip</button>
+      <button id="projClear">مسح المشروع</button>
+    </div>
+    <div class="proj-files" id="projFiles"></div>
+    <div class="proj-editor">
+      <input id="projPath" placeholder="اسم الملف، مثال: index.html" autocomplete="off">
+      <textarea id="projCode" placeholder="اكتب الكود هنا، أو قول لسند يعمله ويطبّقه" spellcheck="false"></textarea>
+      <div class="proj-actions">
+        <button id="projSave">حفظ الملف</button>
+        <button id="projDel">حذف</button>
+      </div>
+    </div>
+    <div class="proj-note">المشروع محفوظ على جهازك بس، ومفيش نسخة احتياطية في أي مكان. المعاينة بتشتغل في صندوق مقفول جوه الصفحة.</div>
+    <iframe id="projFrame" class="proj-frame hidden" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
+<script>
+/* مشاريع — ملفات في المتصفح، معاينة، وتصدير */
+(() => {
+  'use strict';
+  const DB_NAME = 'sanad.projects';
+  const STORE = 'files';
+  let db = null;
+
+  function open() {
+    if (db) return Promise.resolve(db);
+    return new Promise((res, rej) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'path' });
+      };
+      req.onsuccess = () => { db = req.result; res(db); };
+      req.onerror = () => rej(req.error);
+    });
+  }
+
+  function tx(mode) {
+    return open().then((d) => d.transaction(STORE, mode).objectStore(STORE));
+  }
+
+  const api = {
+    async all() {
+      const os = await tx('readonly');
+      return new Promise((res, rej) => {
+        const r = os.getAll();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async put(path, content) {
+      const os = await tx('readwrite');
+      return new Promise((res, rej) => {
+        const r = os.put({ path, content, ts: Date.now() });
+        r.onsuccess = () => res(true);
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async del(path) {
+      const os = await tx('readwrite');
+      return new Promise((res, rej) => {
+        const r = os.delete(path);
+        r.onsuccess = () => res(true);
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async clear() {
+      const os = await tx('readwrite');
+      return new Promise((res, rej) => {
+        const r = os.clear();
+        r.onsuccess = () => res(true);
+        r.onerror = () => rej(r.error);
+      });
+    }
+  };
+
+  /* --- preview: inline local css/js into the html --- */
+  async function buildPreview(files) {
+    const map = {};
+    files.forEach((f) => { map[f.path] = f.content; });
+    let entry = files.find((f) => f.path === 'index.html') || files.find((f) => /\.html?$/.test(f.path));
+    if (!entry) return null;
+    let html = entry.content;
+    const base = entry.path.includes('/') ? entry.path.slice(0, entry.path.lastIndexOf('/') + 1) : '';
+    const resolve = (p) => {
+      const clean = p.replace(/^\.\//, '');
+      const cand = base + clean;
+      return map[cand] != null ? map[cand] : (map[clean] != null ? map[clean] : null);
+    };
+    html = html.replace(/<link[^>]+href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
+      if (/^https?:/i.test(href)) return m;
+      const css = resolve(href);
+      return css != null ? '<style>\n' + css + '\n</style>' : m;
+    });
+    html = html.replace(/<script[^>]+src=["']([^"']+)["'][^>]*><\/script>/gi, (m, src) => {
+      if (/^https?:/i.test(src)) return m;
+      const js = resolve(src);
+      return js != null ? '<script>\n' + js + '\n<\/script>' : m;
+    });
+    return html;
+  }
+
+  window.SANAD_PROJECTS = { files: api, buildPreview };
+})();
+
+</script>
 <script>
 /* سند — مساعد ذكي مجاني */
 (() => {
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v12-20261229-1501';
+  const BUILD = 'v13-20261229-1503';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -667,6 +824,15 @@ button{font-family:inherit}
       copy.textContent = 'نسخ';
       copy.onclick = () => copyText(m.content);
       actions.appendChild(copy);
+    }
+    if (m.content && /```[\s\S]{0,2000}?\.(?:html|css|js|json|py|md)\b/.test(m.content)) {
+      const apply = document.createElement('button');
+      apply.className = 'apply-btn';
+      apply.textContent = 'طبّق على المشروع';
+      apply.onclick = async () => {
+        try { await PROJ.applyFromMessage(m.content); } catch (e) { toast('مش قادر أطبّق'); }
+      };
+      wrap.appendChild(apply);
     }
     if (index === lastIndex && !busy) {
       const regen = document.createElement('button');
@@ -1381,6 +1547,138 @@ button{font-family:inherit}
     if (code) copyText(code.textContent);
   });
 
+  /* ---------- projects ---------- */
+  const PROJ = (() => {
+    const P = window.SANAD_PROJECTS;
+    let files = [];
+    let current = null;
+
+    function el$(id) { return document.getElementById(id); }
+
+    async function refresh() {
+      if (!P) return;
+      try { files = await P.files.all(); } catch (e) { files = []; }
+      const box = el$('projFiles');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!files.length) {
+        box.innerHTML = '<span class="muted" style="font-size:12.5px">مفيش ملفات. ابدأ بملف index.html.</span>';
+        return;
+      }
+      files.sort((a, b) => a.path.localeCompare(b.path)).forEach((f) => {
+        const b = document.createElement('button');
+        b.textContent = f.path;
+        if (f.path === current) b.className = 'on';
+        b.onclick = () => { current = f.path; el$('projPath').value = f.path; el$('projCode').value = f.content; refresh(); };
+        box.appendChild(b);
+      });
+    }
+
+    async function save() {
+      if (!P) return;
+      const path = (el$('projPath').value || '').trim().replace(/^\/+/, '');
+      const code = el$('projCode').value;
+      if (!path) { toast('اكتب اسم الملف الأول'); return; }
+      await P.files.put(path, code);
+      current = path;
+      toast('اتحفظ: ' + path);
+      refresh();
+    }
+
+    async function del() {
+      if (!P) return;
+      const path = (el$('projPath').value || '').trim();
+      if (!path) return;
+      if (!confirm('تحذف ' + path + '؟')) return;
+      await P.files.del(path);
+      if (current === path) { current = null; el$('projCode').value = ''; }
+      refresh();
+    }
+
+    async function preview() {
+      if (!P) return;
+      const frame = el$('projFrame');
+      const html = await P.buildPreview(files);
+      if (!html) { toast('محتاج ملف index.html عشان المعاينة'); return; }
+      frame.classList.remove('hidden');
+      frame.srcdoc = html;
+    }
+
+    async function zip() {
+      if (!P || !files.length) { toast('مفيش ملفات'); return; }
+      try {
+        if (!window.JSZip) {
+          await new Promise((res, rej) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+            sc.onload = res; sc.onerror = rej;
+            document.head.appendChild(sc);
+          });
+        }
+        const z = new window.JSZip();
+        files.forEach((f) => z.file(f.path, f.content));
+        const blob = await z.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sanad-project.zip';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (e) { toast('مش قادر أصدّر'); }
+    }
+
+    async function clearAll() {
+      if (!P) return;
+      if (!confirm('تمسح كل ملفات المشروع من الجهاز؟')) return;
+      await P.files.clear();
+      current = null;
+      el$('projPath').value = '';
+      el$('projCode').value = '';
+      refresh();
+      toast('اتمسح');
+    }
+
+    async function applyFromMessage(text) {
+      if (!P) return 0;
+      const re = /```[ \t]*(?:file:|filename=|path:)?([\w./-]+\.(?:html|css|js|json|md|txt|py|ts|jsx|svg))\s*\n([\s\S]*?)```/g;
+      let m, applied = 0;
+      while ((m = re.exec(text))) {
+        const path = m[1].replace(/^\/+/, '');
+        const code = m[2].replace(/\s+$/, '');
+        if (!path || !code) continue;
+        await P.files.put(path, code);
+        applied++;
+      }
+      if (applied) { await refresh(); toast('اتكتب ' + applied + ' ملف في المشروع'); }
+      else toast('مفيش ملفات في الرد ده');
+      return applied;
+    }
+
+    function openSheet() {
+      const sh = el$('projSheet');
+      if (!sh) return;
+      sh.classList.add('on');
+      sh.setAttribute('aria-hidden', 'false');
+      refresh();
+    }
+
+    function init() {
+      const sh = el$('projSheet');
+      if (!sh || !P) return;
+      el$('projClose').onclick = () => { sh.classList.remove('on'); sh.setAttribute('aria-hidden', 'true'); };
+      sh.onclick = (e) => { if (e.target === sh) { sh.classList.remove('on'); sh.setAttribute('aria-hidden', 'true'); } };
+      el$('projSave').onclick = save;
+      el$('projDel').onclick = del;
+      el$('projPreview').onclick = preview;
+      el$('projZip').onclick = zip;
+      el$('projClear').onclick = clearAll;
+      const btn = el$('btnProj');
+      if (btn) btn.onclick = openSheet;
+      refresh();
+    }
+
+    return { init, applyFromMessage };
+  })();
+
   /* ---------- boot ---------- */
   async function checkBuild() {
     try {
@@ -1404,6 +1702,7 @@ button{font-family:inherit}
     applyTheme(store.data.theme === 'dark' ? 'dark' : 'light');
     renderMessages();
     renderDrawer();
+    try { PROJ.init(); } catch (e) { /* projects unavailable */ }
     try {
       const r = await fetch('./api/chat', { method: 'GET' });
       if (r.ok) {
