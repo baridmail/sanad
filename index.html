@@ -327,6 +327,15 @@ button{font-family:inherit}
   clip:rect(0,0,0,0);white-space:nowrap;border:0;
 }
 
+/* file card inside the user's blue bubble */
+.msg.user .file-card{
+  background:rgba(255,255,255,.18);
+  border-color:rgba(255,255,255,.4);
+  color:#fff;
+}
+.msg.user .file-card .sub{color:rgba(255,255,255,.85)}
+.msg.user .file-card .nm{color:#fff}
+
 </style>
 </head>
 <body>
@@ -442,7 +451,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v11-20261229-1458';
+  const BUILD = 'v12-20261229-1501';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
