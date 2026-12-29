@@ -373,6 +373,44 @@ button{font-family:inherit}
   border-radius:9px;padding:4px 10px;font-size:12.5px;cursor:pointer;margin-top:6px;
 }
 
+/* run log */
+.msg.bot{align-items:stretch}
+.run{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.run-head{
+  display:flex;align-items:center;gap:8px;width:100%;
+  border:0;background:transparent;color:var(--ink);
+  padding:10px 12px;font-size:13.5px;cursor:pointer;text-align:right;
+}
+.run-head .caret{color:var(--muted);font-size:11px;transition:transform .15s;display:inline-block}
+.run.open .run-head .caret{transform:rotate(90deg)}
+.run-head .run-title{flex:1;font-weight:600;color:var(--ink)}
+.run-head .run-meta{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.run-body{display:none;border-top:1px solid var(--line);padding:12px}
+.run.open .run-body{display:block}
+.run .body{background:transparent;border:0;box-shadow:none;padding:0}
+.file-cards{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.file-card.bot{
+  background:var(--card-2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:12.5px;margin:0;
+}
+.file-card.bot .nm{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-card.bot .lang{color:var(--muted);font-size:10.5px;letter-spacing:.4px}
+.file-card.bot button{
+  border:1px solid var(--line);background:var(--card);color:var(--blue);
+  border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer;
+}
+/* composer chips */
+.composer-chips{
+  max-width:760px;margin:6px auto 0;display:flex;gap:6px;justify-content:flex-start;
+}
+.mchip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;
+}
+.mchip.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.mchip .mdot{width:7px;height:7px;border-radius:50%;background:var(--blue);display:inline-block}
+
 </style>
 </head>
 <body>
@@ -441,6 +479,10 @@ button{font-family:inherit}
     <button class="send stop hidden" id="btnStop" aria-label="وقف">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
     </button>
+  </div>
+  <div class="composer-chips">
+    <button class="mchip" id="chipAgent"><span class="mdot"></span>سند</button>
+    <button class="mchip" id="chipMode">شات</button>
   </div>
   <div class="composer-note">مجاني بالكامل · الرسايل بتعدّي على سيرفرات مجانية — متبعتش بيانات سرية</div>
 </div>
@@ -608,7 +650,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v15-20261229-1511';
+  const BUILD = 'v16-20261229-1526';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -695,6 +737,7 @@ button{font-family:inherit}
   let pendingFiles = [];
 
   let busy = false;
+  let mode = 'chat';
   let aborter = null;
 
   /* ---------- toast ---------- */
@@ -786,6 +829,61 @@ button{font-family:inherit}
     if (msgs.length) scrollDown(true);
   }
 
+  const EXT_LANG = { html: 'HTML', css: 'CSS', js: 'JS', json: 'JSON', md: 'MD', py: 'PY', ts: 'TS', jsx: 'JSX', svg: 'SVG', txt: 'TXT' };
+  function filesIn(text) {
+    const NAME = /([\w./-]+\.(html|css|js|json|md|py|ts|jsx|svg|txt))\b/;
+    const parts = String(text).split(/```/);
+    const out = [];
+    for (let i = 1; i < parts.length; i += 2) {
+      const lines = parts[i].replace(/^\n/, '').split('\n');
+      const header = (lines[0] || '').trim();
+      let path = null;
+      const hm = header.match(NAME);
+      if (hm) path = hm[1];
+      else if (lines[1]) {
+        const f = lines[1].trim();
+        const bm = f.match(NAME);
+        if (bm && f.length < 90 && !/[<>{}=;]/.test(f)) path = bm[1];
+      }
+      if (!path) {
+        const h = header.toLowerCase();
+        if (h.includes('html')) path = 'index.html';
+        else if (h.includes('css')) path = 'style.css';
+        else if (h.includes('javascript') || h === 'js') path = 'app.js';
+        else if (h.includes('python') || h === 'py') path = 'main.py';
+        else if (h.includes('json')) path = 'data.json';
+        else if (h.includes('markdown') || h === 'md') path = 'notes.md';
+      }
+      if (path) {
+        const ext = (path.split('.').pop() || '').toLowerCase();
+        out.push({ path, lang: EXT_LANG[ext] || ext.toUpperCase() });
+      }
+    }
+    return out;
+  }
+
+  function runTitle(m, files) {
+    if (m.pending) return 'بيكتب…';
+    if (files && files.length) return 'كتب ' + (files.length === 1 ? files[0].path : files.length + ' ملفات');
+    if (/```/.test(m.content || '')) return 'كتب كود';
+    return 'رد';
+  }
+
+  function dur(ms) {
+    if (!ms) return '';
+    const s = ms / 1000;
+    if (s < 10) return s.toFixed(1) + ' ث';
+    return Math.round(s) + ' ث';
+  }
+
+  function openInEditor(path) {
+    const sheet = document.getElementById('projSheet');
+    if (!sheet) return;
+    sheet.classList.add('on');
+    sheet.setAttribute('aria-hidden', 'false');
+    if (window.PROJ_OPEN_FILE) window.PROJ_OPEN_FILE(path);
+  }
+
   function bubbleFor(m, index, lastIndex) {
     const wrap = document.createElement('div');
     wrap.className = 'msg ' + (m.role === 'user' ? 'user' : 'bot');
@@ -812,10 +910,44 @@ button{font-family:inherit}
       return wrap;
     }
 
+    /* assistant turn as a run-log row */
+    const files = filesIn(m.content || '');
+    const run = document.createElement('div');
+    run.className = 'run';
+    const head = document.createElement('button');
+    head.className = 'run-head';
+    head.innerHTML = '<span class="caret">▸</span><span class="run-title">' + esc(runTitle(m, files)) +
+      '</span><span class="run-meta">' + esc(dur(m.ms)) + '</span>';
+    const bodyWrap = document.createElement('div');
+    bodyWrap.className = 'run-body';
     const body = document.createElement('div');
     body.className = 'body';
     body.innerHTML = m.content ? render(m.content) : '<span class="typing"><i></i><i></i><i></i></span>';
-    wrap.appendChild(body);
+    bodyWrap.appendChild(body);
+
+    if (files.length) {
+      const cards = document.createElement('div');
+      cards.className = 'file-cards';
+      files.forEach((f) => {
+        const card = document.createElement('div');
+        card.className = 'file-card bot';
+        card.innerHTML = '<span class="ic">▤</span><span class="nm">' + esc(f.path) +
+          '</span><span class="lang">' + esc(f.lang) + '</span>';
+        const open = document.createElement('button');
+        open.textContent = 'افتح';
+        open.onclick = (ev) => { ev.stopPropagation(); openInEditor(f.path); };
+        card.appendChild(open);
+        cards.appendChild(card);
+      });
+      bodyWrap.insertBefore(cards, body);
+    }
+
+    const open = index === lastIndex;
+    run.classList.toggle('open', open);
+    head.onclick = () => run.classList.toggle('open');
+    run.appendChild(head);
+    run.appendChild(bodyWrap);
+    wrap.appendChild(run);
 
     const actions = document.createElement('div');
     actions.className = 'msg-actions';
@@ -825,14 +957,14 @@ button{font-family:inherit}
       copy.onclick = () => copyText(m.content);
       actions.appendChild(copy);
     }
-    if (m.content && /```[\s\S]{0,2000}?\.(?:html|css|js|json|py|md)\b/.test(m.content)) {
+    if (m.content && files.length) {
       const apply = document.createElement('button');
       apply.className = 'apply-btn';
       apply.textContent = 'طبّق على المشروع';
       apply.onclick = async () => {
         try { await PROJ.applyFromMessage(m.content); } catch (e) { toast('مش قادر أطبّق'); }
       };
-      wrap.appendChild(apply);
+      actions.appendChild(apply);
     }
     if (index === lastIndex && !busy) {
       const regen = document.createElement('button');
@@ -991,7 +1123,8 @@ button{font-family:inherit}
     if (!chat.title || chat.title === 'محادثة جديدة') {
       chat.title = content.slice(0, 42) + (content.length > 42 ? '…' : '');
     }
-    const botMsg = { role: 'assistant', content: '', ts: Date.now() };
+    const startedAt = Date.now();
+    const botMsg = { role: 'assistant', content: '', ts: Date.now(), pending: true };
     chat.messages.push(botMsg);
     store.save();
 
@@ -1002,7 +1135,10 @@ button{font-family:inherit}
 
     setBusy(true);
     aborter = new AbortController();
-    const history = [{ role: 'system', content: SYS }].concat(trimHistory(chat.messages.slice(0, -1)));
+    const sys = mode === 'task'
+      ? SYS + '\n9) انت في وضع المهمة: اشتغل خطوة بخطوة. اكتب الكود في بلوك، وقول إيه اللي هتعمله، ولو فيه خطأ صلّحه، وكمّل لحد ما المهمة تخلص. حط اسم الملف في أول سطر جوه كل بلوك كود.'
+      : SYS;
+    const history = [{ role: 'system', content: sys }].concat(trimHistory(chat.messages.slice(0, -1)));
 
     const bodyEl = el.messages.querySelector('.msg:last-child .body');
     let acc = '';
@@ -1042,6 +1178,8 @@ button{font-family:inherit}
         toast('جرّب تاني بعد شوية');
       }
     } finally {
+      botMsg.pending = false;
+      botMsg.ms = Date.now() - startedAt;
       store.save();
       setBusy(false);
       aborter = null;
@@ -1206,6 +1344,17 @@ button{font-family:inherit}
   $('#btnClearAll').onclick = () => {
     if (confirm('تمسح كل المحادثات من الجهاز؟')) { store.clearAll(); renderMessages(); renderDrawer(); toast('اتمسح'); }
   };
+
+  /* ---------- mode chip ---------- */
+  const chipMode = document.getElementById('chipMode');
+  if (chipMode) {
+    chipMode.onclick = () => {
+      mode = mode === 'chat' ? 'task' : 'chat';
+      chipMode.textContent = mode === 'task' ? 'مهمة' : 'شات';
+      chipMode.classList.toggle('on', mode === 'task');
+      toast(mode === 'task' ? 'وضع المهمة: خطوات وكود وتنفيذ' : 'وضع الشات');
+    };
+  }
 
   /* ---------- theme ---------- */
   function applyTheme(t) {
@@ -1697,6 +1846,16 @@ button{font-family:inherit}
       if (btn) btn.onclick = openSheet;
       refresh();
     }
+
+    function openFile(path) {
+      const f = files.find((x) => x.path === path);
+      if (!f) { toast('الملف مش موجود في المشروع'); return; }
+      current = path;
+      el$('projPath').value = path;
+      el$('projCode').value = f.content;
+      refresh();
+    }
+    window.PROJ_OPEN_FILE = openFile;
 
     return { init, applyFromMessage };
   })();
