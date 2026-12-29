@@ -374,7 +374,8 @@ button{font-family:inherit}
     </div>
     <div class="sheet-body">
       <p><strong>مجاني بالكامل.</strong> مفيش حساب، مفيش اشتراك، مفيش مفتاح.</p>
-      <p><strong>الردود من موديلات مجانية</strong> بتتغيّر لوحدها. لما واحد يزحم، الموقع بيجرّب واحد تاني تلقائيًا.</p>
+      <p><strong>الردود من موديلات مفتوحة المصدر</strong> — مش GPT ولا Claude. واحد منهم Qwen3-30B، وواحد تاني بيسمّي نفسه free-ai، والباقي بيختار الموديل لوحده كل طلب. يعني المستوى بيتغيّر من رد لرد.</p>
+      <p>لما مزوّد يزحم أو يقف، الموقع بيحوّل لمزوّد تاني لوحده من غير ما تحس.</p>
       <p><strong>مهم:</strong> الرسايل بتعدّي على سيرفرات وسيطة مجانية، يعني ممكن تكون مقروءة عند طرف تالت. متبعتش بيانات سرية أو كلمات سر أو أرقام كروت.</p>
       <p><strong>محادثاتك محفوظة على جهازك بس</strong> (في المتصفح). مفيش سيرفر بيخزّنها، ومسحها من هنا بيمسحها خالص.</p>
       <p class="muted">الردود ممكن تكون غلط. راجع أي رقم أو معلومة مهمة قبل ما تعتمد عليها.</p>
@@ -595,12 +596,6 @@ button{font-family:inherit}
       regen.onclick = () => regenerate();
       actions.appendChild(regen);
     }
-    if (m.provider) {
-      const badge = document.createElement('span');
-      badge.className = 'badge';
-      badge.textContent = '· ' + m.provider;
-      actions.appendChild(badge);
-    }
     if (actions.children.length) wrap.appendChild(actions);
     return wrap;
   }
@@ -782,14 +777,15 @@ button{font-family:inherit}
       }
       botMsg.content = acc.trim();
       botMsg.provider = provider || '';
+      if (provider) console.info('[sanad] answered by', provider);
       if (!botMsg.content) botMsg.content = 'مفيش رد وصل. جرّب تاني.';
     } catch (e) {
       if (e && e.name === 'AbortError') {
         botMsg.content = (acc.trim() || '') + (acc.trim() ? '\n\n_(اتوقف)_' : '');
       } else {
         botMsg.content = acc.trim() ||
-          'كل السيرفرات المجانية مشغولة دلوقتي. استنى شوية وجرّب تاني — الردود بتيجي من موديلات مجانية وممكن تزحم في أوقات الذروة.';
-        toast('السيرفرات مشغولة، جرّب تاني');
+          'كل المزودين واقفين دلوقتي. استنى شوية وجرّب تاني.';
+        toast('جرّب تاني بعد شوية');
       }
     } finally {
       store.save();
