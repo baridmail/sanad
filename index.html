@@ -807,7 +807,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v20-20261230-2250';
+  const BUILD = 'v20-20261230-2255';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -1407,7 +1407,8 @@ button{font-family:inherit}
   }
 
   /* ---------- send ---------- */
-  const MAX_TOOL_ROUNDS = 3;
+  const MAX_TOOL_ROUNDS = 2;
+  const TOOL_FEED_CHARS = 3000;
 
   async function send(text) {
     let content = (text || '').trim();
@@ -1527,11 +1528,13 @@ button{font-family:inherit}
         step.ms = r.ms;
         setRunTitle('استعمل ' + hit.key);
         paint();
+        const fed = String(r.text || '').slice(0, TOOL_FEED_CHARS) +
+          (String(r.text || '').length > TOOL_FEED_CHARS ? '\n… (باقي النتيجة مقصوص)' : '');
         history.push({ role: 'assistant', content: acc });
         history.push({
           role: 'user',
-          content: 'نتيجة الأداة ' + hit.key + ':\n' + r.text + (r.ok ? '' : '\n(الأداة رجعت خطأ)') +
-            '\n\nكمّل ردك للمستخدم. لو النتيجة مفيدة اشرحها بالمصري، ولو فيها خطأ قول إن الأداة فشلت وليه.'
+          content: 'نتيجة الأداة ' + hit.key + ':\n' + fed + (r.ok ? '' : '\n(الأداة رجعت خطأ)') +
+            '\n\nرد على المستخدم دلوقتي بإجابة نهائية بالمصري من غير أي بلوك أداة، إلا لو ناقصك حاجة أساسية فعلاً.'
         });
       }
 
@@ -1563,6 +1566,12 @@ button{font-family:inherit}
       botMsg.pending = false;
       botMsg.ms = Date.now() - startedAt;
       if (!botMsg.steps.length) botMsg.steps = [{ k: 'text', t: botMsg.content }];
+      const hasText = botMsg.steps.some((s) => s.k === 'text' && s.t);
+      if (!hasText && botMsg.content) {
+        const lastText = botMsg.steps.filter((s) => s.k === 'text').slice(-1)[0];
+        if (lastText) lastText.t = botMsg.content;
+        else botMsg.steps.push({ k: 'text', t: botMsg.content });
+      }
       store.save();
       setBusy(false);
       aborter = null;
