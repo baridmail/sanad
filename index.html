@@ -411,6 +411,127 @@ button{font-family:inherit}
 .mchip.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
 .mchip .mdot{width:7px;height:7px;border-radius:50%;background:var(--blue);display:inline-block}
 
+/* MCP — سيرفرات وأدوات */
+.icon-btn.has-tools{color:var(--blue);position:relative}
+.icon-btn.has-tools::after{
+  content:'';position:absolute;top:6px;inset-inline-end:7px;
+  width:6px;height:6px;border-radius:50%;background:var(--blue);
+}
+.mcp-sheet{max-height:92vh}
+.mcp-body{padding-bottom:6px}
+.mcp-intro{font-size:13px;color:var(--muted);line-height:1.7;margin:2px 0 12px}
+.mcp-add{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.mcp-add input{
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;
+  background:var(--card);color:var(--ink);font-family:inherit;
+}
+.mcp-add input#mcpUrl,.mcp-add input#mcpToken{direction:ltr;text-align:left;font-size:13px}
+.mcp-auth{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card-2)}
+.mcp-auth summary{font-size:12.5px;color:var(--muted);cursor:pointer}
+.mcp-auth input{margin-top:8px;width:100%}
+.mcp-auth .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+#mcpAddBtn{
+  border:0;border-radius:13px;padding:12px;font-size:14.5px;font-weight:700;
+  background:var(--blue);color:#fff;cursor:pointer;
+}
+#mcpAddBtn:disabled{opacity:.55}
+.mcp-presets{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.mcp-sub{font-size:12px;color:var(--muted);margin-bottom:2px}
+.mcp-preset{
+  text-align:right;border:1px dashed var(--line);background:transparent;color:var(--ink);
+  border-radius:12px;padding:9px 12px;font-size:12.5px;cursor:pointer;line-height:1.5;
+}
+.mcp-preset:active{background:var(--card-2)}
+.mcp-servers{display:flex;flex-direction:column;gap:10px}
+.mcp-empty{font-size:13px;color:var(--muted);padding:14px 0}
+.mcp-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px}
+.mcp-card-head{display:flex;align-items:center;gap:8px}
+.mcp-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.mcp-dot.ok{background:#22c55e}
+.mcp-dot.err{background:#ef4444}
+.mcp-dot.run{background:#f59e0b;animation:pulse 1s infinite}
+.mcp-dot.off{background:var(--line)}
+@keyframes pulse{50%{opacity:.35}}
+.mcp-card-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.mcp-card-title b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcp-card-title small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcp-card-btns{display:flex;gap:5px}
+.mini{
+  border:1px solid var(--line);background:var(--card-2);color:var(--ink);
+  border-radius:9px;padding:5px 9px;font-size:11.5px;cursor:pointer;
+}
+.mini.danger{color:#e05252}
+.mini[disabled]{opacity:.5}
+.mcp-switch{position:relative;display:inline-flex;flex:0 0 auto}
+.mcp-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.mcp-switch span{
+  width:38px;height:22px;border-radius:999px;background:var(--line);
+  display:inline-block;position:relative;transition:background .15s;
+}
+.mcp-switch span::after{
+  content:'';position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;
+  border-radius:50%;background:#fff;transition:transform .15s;
+}
+.mcp-switch input:checked + span{background:var(--blue)}
+.mcp-switch input:checked + span::after{transform:translateX(-16px)}
+[dir="ltr"] .mcp-switch input:checked + span::after{transform:translateX(16px)}
+.mcp-err{
+  margin-top:10px;border:1px solid #f3c2c2;background:#fff5f5;color:#8d2b2b;
+  border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.6;
+}
+[data-theme="dark"] .mcp-err{border-color:#5a2626;background:#241314;color:#ffb4b4}
+.mcp-err-main{font-weight:600}
+.mcp-err details{margin-top:6px}
+.mcp-err summary{font-size:11.5px;cursor:pointer;color:inherit;opacity:.85}
+.mcp-err-det{
+  margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;
+  background:rgba(0,0,0,.04);border-radius:8px;padding:7px 8px;
+}
+[data-theme="dark"] .mcp-err-det{background:rgba(255,255,255,.06)}
+.mcp-tools{margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.mcp-tools details{border-top:1px solid var(--line);padding:6px 0}
+.mcp-tools summary{font-size:12.5px;cursor:pointer;line-height:1.6}
+.mcp-tools summary code{font-size:12px;background:var(--card-2);padding:1px 6px;border-radius:6px}
+.mcp-tool-title{color:var(--muted);font-size:11.5px}
+.mcp-tools p{margin:6px 0 4px;font-size:12px;color:var(--muted);line-height:1.65}
+.mcp-params{margin:4px 0 2px;padding-inline-start:16px;font-size:11.5px;line-height:1.7}
+.mcp-params li{margin-bottom:2px}
+.mcp-params code{background:var(--card-2);padding:0 5px;border-radius:5px;font-size:11px}
+.mcp-ptype{color:var(--blue);font-size:10.5px}
+.mcp-pdesc{color:var(--muted)}
+.mcp-none{font-size:12px;color:var(--muted);margin-top:8px}
+.mcp-foot{font-size:11px;color:var(--muted);line-height:1.65;margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+
+/* tool call rows inside the run log */
+.step-text{margin-bottom:8px}
+.step-text:last-child{margin-bottom:0}
+.tool-call{
+  border:1px solid var(--line);border-radius:12px;background:var(--card-2);
+  margin:8px 0;overflow:hidden;
+}
+.tool-call.bad{border-color:#f3c2c2;background:#fff6f6}
+[data-theme="dark"] .tool-call.bad{border-color:#5a2626;background:#241314}
+.tc-head{
+  display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;
+  color:var(--ink);padding:9px 11px;font-size:12.5px;cursor:pointer;text-align:right;
+}
+.tc-ic{font-size:13px}
+.tc-name{flex:1;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-ms{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.tc-body{display:none;border-top:1px solid var(--line);padding:9px 11px}
+.tool-call.open .tc-body{display:block}
+.tc-label{font-size:10.5px;color:var(--muted);margin:0 0 3px}
+.tc-args,.tc-out{
+  margin:0 0 9px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;line-height:1.6;direction:ltr;text-align:left;white-space:pre-wrap;
+  word-break:break-word;background:var(--card);border:1px solid var(--line);
+  border-radius:9px;padding:7px 9px;max-height:260px;overflow:auto;
+}
+.tc-out:last-child{margin-bottom:0}
+.tool-call.bad .tc-out{color:#8d2b2b}
+[data-theme="dark"] .tool-call.bad .tc-out{color:#ffb4b4}
+
 </style>
 </head>
 <body>
@@ -426,6 +547,9 @@ button{font-family:inherit}
   <div class="topbar-actions">
     <button class="icon-btn" id="btnTheme" aria-label="الوضع الليلي">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <button class="icon-btn" id="btnMcp" aria-label="أدوات MCP">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4"/><path d="M7 7h10v3a5 5 0 0 1-5 5 5 5 0 0 1-5-5z"/><path d="M12 15v6"/></svg>
     </button>
     <button class="icon-btn" id="btnProj" aria-label="المشروع">
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h7A1.5 1.5 0 0 1 19 10v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17z"/></svg>
@@ -499,6 +623,7 @@ button{font-family:inherit}
   <button class="drawer-new" id="btnNew2">+ محادثة جديدة</button>
   <div class="drawer-list" id="drawerList"></div>
   <div class="drawer-foot">
+    <button class="link-btn" id="btnMcp2">أدوات MCP (سيرفرات خارجية)</button>
     <button class="link-btn" id="btnAbout">عن الموقع والخصوصية</button>
     <button class="link-btn danger" id="btnClearAll">مسح كل المحادثات</button>
   </div>
@@ -549,6 +674,38 @@ button{font-family:inherit}
     </div>
     <div class="proj-note">المشروع محفوظ على جهازك بس، ومفيش نسخة احتياطية في أي مكان. المعاينة بتشتغل في صندوق مقفول جوه الصفحة.</div>
     <iframe id="projFrame" class="proj-frame hidden" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  </div>
+</div>
+
+<div class="sheet" id="mcpSheet" aria-hidden="true">
+  <div class="sheet-card mcp-sheet">
+    <div class="sheet-head">
+      <h2>أدوات MCP</h2>
+      <button class="icon-btn" id="mcpClose" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="mcp-body">
+      <p class="mcp-intro">ضيف سيرفر MCP برابطه، وسند بيشوف اسمه وأدواته ويستعملها في الشات. السيرفر لازم يسمح للمتصفح إنه يكلّمه (CORS) — لو مش بيسمح، بنقولك بصراحة بدل ما نفضل نحاول.</p>
+      <div class="mcp-add">
+        <input id="mcpUrl" placeholder="https://server.example.com/mcp" inputmode="url" autocomplete="off" spellcheck="false">
+        <input id="mcpName" placeholder="اسم للسيرفر (اختياري)" autocomplete="off">
+        <details class="mcp-auth">
+          <summary>مفتاح / توكن (اختياري)</summary>
+          <input id="mcpToken" placeholder="توكن السيرفر" autocomplete="off" spellcheck="false">
+          <div class="hint">بيتبعت في هيدر Authorization كـ Bearer. بيتحفظ على تليفونك بس ومش بيتبعت لحد تاني.</div>
+        </details>
+        <button id="mcpAddBtn">اتصال وإضافة</button>
+      </div>
+      <div class="mcp-presets">
+        <div class="mcp-sub">سيرفرات مفتوحة بتشتغل من المتصفح — دوسة واحدة:</div>
+        <button class="mcp-preset" data-url="https://mcp.deepwiki.com/mcp" data-name="DeepWiki">DeepWiki · تسأل عن كود أي مستودع على GitHub</button>
+        <button class="mcp-preset" data-url="https://learn.microsoft.com/api/mcp" data-name="Microsoft Learn">Microsoft Learn · توثيق مايكروسوفت وأزور الرسمي</button>
+        <button class="mcp-preset" data-url="https://mcp.context7.com/mcp" data-name="Context7">Context7 · توثيق وأمثلة كود لأحدث إصدارات المكتبات</button>
+      </div>
+      <div id="mcpServers" class="mcp-servers"></div>
+      <div class="mcp-foot">الأدوات بتتنفّذ من متصفحك مباشرة للسيرفر اللي انت ضايفه، ومحدش بيعدّي في النص. اللي بيتبعت للسيرفر هو الطلب اللي الموديل كتبه. السيرفرات محفوظة على جهازك بس — اتمسحها من هنا في أي وقت.</div>
+    </div>
   </div>
 </div>
 
@@ -650,7 +807,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v19-20261230-1354';
+  const BUILD = 'v20-20261230-2240';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -863,7 +1020,10 @@ button{font-family:inherit}
   }
 
   function runTitle(m, files) {
+    const tsteps = (m.steps || []).filter((s) => s.k === 'tool');
+    if (m.pending && tsteps.length) return 'بينفّذ ' + tsteps[tsteps.length - 1].key + '…';
     if (m.pending) return 'بيكتب…';
+    if (tsteps.length) return tsteps.length === 1 ? 'استعمل ' + tsteps[0].key : 'استعمل ' + tsteps.length + ' أدوات';
     if (files && files.length) return 'كتب ' + (files.length === 1 ? files[0].path : files.length + ' ملفات');
     if (/```/.test(m.content || '')) return 'كتب كود';
     return 'رد';
@@ -922,7 +1082,7 @@ button{font-family:inherit}
     bodyWrap.className = 'run-body';
     const body = document.createElement('div');
     body.className = 'body';
-    body.innerHTML = m.content ? render(m.content) : '<span class="typing"><i></i><i></i><i></i></span>';
+    renderRunBody(body, m);
     bodyWrap.appendChild(body);
 
     if (files.length) {
@@ -1017,6 +1177,12 @@ button{font-family:inherit}
     const keep = messages.filter(m => m.role === 'user' || m.role === 'assistant').slice(-12);
     return keep.map((m) => {
       let content = m.content || '';
+      if (m.role === 'assistant' && m.steps && m.steps.length) {
+        content = m.steps.map((s) => s.k === 'tool'
+          ? '[أداة ' + s.key + '] ' + String(s.argsText || '').replace(/\s+/g, ' ').slice(0, 160) +
+            ' → ' + String(s.out || '').replace(/\s+/g, ' ').slice(0, 400)
+          : (s.t || '')).filter(Boolean).join('\n');
+      }
       if (m.role === 'user' && m.files && m.files.length) {
         content = FILES.promptBlock(m.files) + (content ? '\n\n' + content : '');
       }
@@ -1135,7 +1301,114 @@ button{font-family:inherit}
     throw lastErr || new Error('all providers failed');
   }
 
+  /* ---------- MCP: استدعاء الأدوات من الشات ---------- */
+  function extractMcpCall(text) {
+    const src = String(text || '');
+    const re = /```([a-zA-Z0-9_-]*)[ \t]*\n([\s\S]*?)```/g;
+    let m;
+    let found = null;
+    while ((m = re.exec(src))) {
+      const lang = (m[1] || '').toLowerCase();
+      if (lang !== 'mcp' && lang !== 'tool' && lang !== 'json') continue;
+      const body = m[2].trim();
+      let j = null;
+      try { j = JSON.parse(body); } catch (e) {
+        const a = body.indexOf('{');
+        const b = body.lastIndexOf('}');
+        if (a > -1 && b > a) { try { j = JSON.parse(body.slice(a, b + 1)); } catch (e2) { j = null; } }
+      }
+      if (j && typeof j === 'object' && !Array.isArray(j)) {
+        const name = j.tool || j.name || j.function;
+        const args = j.arguments || j.args || j.parameters || null;
+        if (name && (lang !== 'json' || args)) {
+          found = { raw: m[0], ok: true, tool: String(name), args: (args && typeof args === 'object') ? args : {} };
+          continue;
+        }
+      }
+      if (lang === 'mcp' || lang === 'tool') {
+        found = { raw: m[0], ok: false, bad: body.slice(0, 300) };
+      }
+    }
+    return found;
+  }
+
+  function toolRow(st) {
+    const box = document.createElement('div');
+    box.className = 'tool-call' + (st.err ? ' bad' : '') + (st.pending ? ' run' : '');
+    const head = document.createElement('button');
+    head.className = 'tc-head';
+    const ic = document.createElement('span');
+    ic.className = 'tc-ic';
+    ic.textContent = st.pending ? '⏳' : (st.err ? '⚠' : '🔧');
+    const nm = document.createElement('span');
+    nm.className = 'tc-name';
+    nm.textContent = st.key || '';
+    const meta = document.createElement('span');
+    meta.className = 'tc-ms';
+    meta.textContent = st.pending ? 'بينفّذ…' : dur(st.ms);
+    head.appendChild(ic); head.appendChild(nm); head.appendChild(meta);
+
+    const body = document.createElement('div');
+    body.className = 'tc-body';
+    const la = document.createElement('div');
+    la.className = 'tc-label';
+    la.textContent = 'الطلب';
+    const ar = document.createElement('pre');
+    ar.className = 'tc-args';
+    ar.textContent = st.argsText || '{}';
+    const lo = document.createElement('div');
+    lo.className = 'tc-label';
+    lo.textContent = st.err ? 'الخطأ' : 'النتيجة';
+    const out = document.createElement('pre');
+    out.className = 'tc-out';
+    out.textContent = st.pending ? '…' : (st.out || '(رجعت فاضية)');
+    body.appendChild(la); body.appendChild(ar); body.appendChild(lo); body.appendChild(out);
+
+    const long = !st.pending && String(st.out || '').length > 500;
+    box.classList.toggle('open', !long || !!st.err);
+    head.onclick = () => box.classList.toggle('open');
+    box.appendChild(head);
+    box.appendChild(body);
+    return box;
+  }
+
+  function renderRunBody(container, m) {
+    if (!container) return;
+    container.innerHTML = '';
+    const steps = (m.steps && m.steps.length) ? m.steps : null;
+    if (!steps) {
+      container.innerHTML = m.content ? render(m.content)
+        : (m.pending ? '<span class="typing"><i></i><i></i><i></i></span>' : '');
+      return;
+    }
+    steps.forEach((st) => {
+      if (st.k === 'tool') { container.appendChild(toolRow(st)); return; }
+      const d = document.createElement('div');
+      d.className = 'step-text';
+      if (st.t) d.innerHTML = render(st.t);
+      else if (m.pending) d.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      container.appendChild(d);
+    });
+  }
+
+  function lastRunBody() {
+    const rows = el.messages.querySelectorAll('.msg .run-body .body');
+    return rows.length ? rows[rows.length - 1] : null;
+  }
+
+  function setRunTitle(text) {
+    const rows = el.messages.querySelectorAll('.msg .run-title');
+    if (rows.length) rows[rows.length - 1].textContent = text;
+  }
+
+  function setRunMeta(text) {
+    const rows = el.messages.querySelectorAll('.msg .run-meta');
+    if (rows.length) rows[rows.length - 1].textContent = text;
+  }
+
   /* ---------- send ---------- */
+  const MAX_TOOL_ROUNDS = 3;
+
   async function send(text) {
     let content = (text || '').trim();
     if ((!content && !pendingFiles.length) || busy) return;
@@ -1150,7 +1423,7 @@ button{font-family:inherit}
       chat.title = content.slice(0, 42) + (content.length > 42 ? '…' : '');
     }
     const startedAt = Date.now();
-    const botMsg = { role: 'assistant', content: '', ts: Date.now(), pending: true };
+    const botMsg = { role: 'assistant', content: '', ts: Date.now(), pending: true, steps: [] };
     chat.messages.push(botMsg);
     store.save();
 
@@ -1161,51 +1434,135 @@ button{font-family:inherit}
 
     setBusy(true);
     aborter = new AbortController();
-    const sys = mode === 'task'
+    const signal = aborter.signal;
+    /* لو فيه سيرفر مفعّل ولسه بيتصل، استناه شوية قبل ما نبعت */
+    const pending = MCP.servers().filter((s) => s.enabled && s.status !== 'ready' && s.status !== 'error');
+    if (pending.length) {
+      await Promise.race([
+        Promise.all(pending.map((s) => MCP.ensure(s).catch(() => {}))),
+        new Promise((r) => setTimeout(r, 4000))
+      ]);
+    }
+    let sys = mode === 'task'
       ? SYS + '\n9) انت في وضع المهمة: اشتغل خطوة بخطوة. اكتب الكود في بلوك، وقول إيه اللي هتعمله، ولو فيه خطأ صلّحه، وكمّل لحد ما المهمة تخلص. حط اسم الملف في أول سطر جوه كل بلوك كود.'
       : SYS;
+    const toolSection = MCP.hasTools() ? MCP.promptSection() : '';
+    if (toolSection) sys += '\n\n' + toolSection;
     const history = [{ role: 'system', content: sys }].concat(trimHistory(chat.messages.slice(0, -1)));
 
-    const bodyEl = el.messages.querySelector('.msg:last-child .body');
-    let acc = '';
-    let frame = null;
     const paint = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = null;
-        if (bodyEl) bodyEl.innerHTML = render(acc);
+      if (paint.frame) return;
+      paint.frame = requestAnimationFrame(() => {
+        paint.frame = null;
+        renderRunBody(lastRunBody(), botMsg);
         scrollDown();
       });
     };
 
+    let provider = '';
+    let acc = '';
+    let toolCount = 0;
+    let failed = null;
+
     try {
-      let provider = '';
-      const onDelta = (t) => { acc += t; paint(); };
-      if (serverMode) {
+      for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+        if (signal.aborted) break;
+        const textStep = { k: 'text', t: '' };
+        botMsg.steps.push(textStep);
+        acc = '';
+        const onDelta = (t) => { acc += t; textStep.t = acc; paint(); };
         try {
-          provider = await streamFromServer(history, aborter.signal, onDelta);
+          provider = serverMode
+            ? await streamFromServer(history, signal, onDelta)
+            : await streamDirect(history, signal, onDelta);
         } catch (e) {
-          if (e.name === 'AbortError') throw e;
-          provider = await streamDirect(history, aborter.signal, onDelta);
+          if (e && e.name === 'AbortError') throw e;
+          if (round === 0) throw e;
+          failed = e;
+          break;
         }
-      } else {
-        provider = await streamDirect(history, aborter.signal, onDelta);
+        if (signal.aborted) break;
+
+        const call = toolSection ? extractMcpCall(acc) : null;
+        if (!call) break;
+
+        textStep.t = acc.split(call.raw).join('').trim();
+        paint();
+
+        if (!call.ok) {
+          botMsg.steps.push({
+            k: 'tool', key: 'استدعاء غير مفهوم', argsText: call.bad || '',
+            out: 'الموديل كتب بلوك أداة مش JSON صالح، فمش بعتنا حاجة للسيرفر.', err: true, ms: 0
+          });
+          history.push({ role: 'assistant', content: acc });
+          history.push({ role: 'user', content: 'البلوك اللي كتبته مش JSON صالح فمش اتنفّذ. لو لسه محتاج الأداة اكتب البلوك JSON صحيح، أو رد على المستخدم من غير أداة.' });
+          continue;
+        }
+
+        const hit = MCP.findTool(call.tool);
+        if (!hit) {
+          botMsg.steps.push({
+            k: 'tool', key: call.tool, argsText: JSON.stringify(call.args, null, 2),
+            out: 'مفيش أداة بالاسم ده في السيرفرات الموصولة.', err: true, ms: 0
+          });
+          const names = MCP.index().map((x) => x.key).join('، ');
+          history.push({ role: 'assistant', content: acc });
+          history.push({ role: 'user', content: 'الأداة «' + call.tool + '» مش موجودة. المتاح: ' + (names || '(مفيش)') + '. استعمل واحدة منهم بالاسم بالظبط، أو رد من غير أداة.' });
+          paint();
+          continue;
+        }
+
+        toolCount++;
+        const step = {
+          k: 'tool', key: hit.key, argsText: JSON.stringify(call.args, null, 2),
+          out: '', err: false, pending: true, ms: 0
+        };
+        botMsg.steps.push(step);
+        setRunTitle('بينفّذ ' + hit.key + '…');
+        paint();
+        const r = await MCP.callTool(hit.server, hit.tool.name, call.args);
+        step.pending = false;
+        step.out = r.text;
+        step.err = !r.ok;
+        step.ms = r.ms;
+        setRunTitle('استعمل ' + hit.key);
+        paint();
+        history.push({ role: 'assistant', content: acc });
+        history.push({
+          role: 'user',
+          content: 'نتيجة الأداة ' + hit.key + ':\n' + r.text + (r.ok ? '' : '\n(الأداة رجعت خطأ)') +
+            '\n\nكمّل ردك للمستخدم. لو النتيجة مفيدة اشرحها بالمصري، ولو فيها خطأ قول إن الأداة فشلت وليه.'
+        });
       }
-      botMsg.content = acc.trim();
+
+      const text = botMsg.steps.filter((s) => s.k === 'text').map((s) => s.t).filter(Boolean).join('\n\n').trim();
+      botMsg.content = text;
       botMsg.provider = provider || '';
-      if (provider) console.info('[sanad] answered by', provider);
-      if (!botMsg.content) botMsg.content = 'مفيش رد وصل. جرّب تاني.';
+      if (!botMsg.content && toolCount && failed) {
+        botMsg.content = 'الأداة اشتغلت، بس الموديل وقف بعدها. جرّب «إعادة».';
+      } else if (!botMsg.content && toolCount) {
+        botMsg.content = 'نفّذت ' + toolCount + ' أداة. لو محتاج خطوة كمان قولي «كمّل».';
+      } else if (!botMsg.content) {
+        botMsg.content = 'مفيش رد وصل. جرّب تاني.';
+      }
     } catch (e) {
       if (e && e.name === 'AbortError') {
-        botMsg.content = (acc.trim() || '') + (acc.trim() ? '\n\n_(اتوقف)_' : '');
+        const sofar = botMsg.steps.filter((s) => s.k === 'text').map((s) => s.t).join('').trim();
+        botMsg.content = sofar ? sofar + '\n\n_(اتوقف)_' : '_(اتوقف)_';
+        const lastText = botMsg.steps.filter((s) => s.k === 'text').slice(-1)[0];
+        if (lastText) lastText.t = botMsg.content;
       } else {
-        botMsg.content = acc.trim() ||
-          'كل المزودين واقفين دلوقتي. استنى شوية وجرّب تاني.';
+        const sofar = botMsg.steps.filter((s) => s.k === 'text').map((s) => s.t).join('').trim();
+        const msg = sofar || 'كل المزودين واقفين دلوقتي. استنى شوية وجرّب تاني.';
+        botMsg.content = msg;
+        const lastText = botMsg.steps.filter((s) => s.k === 'text').slice(-1)[0];
+        if (lastText) lastText.t = msg; else botMsg.steps.push({ k: 'text', t: msg });
         toast('جرّب تاني بعد شوية');
       }
     } finally {
       botMsg.pending = false;
       botMsg.ms = Date.now() - startedAt;
+      if (!botMsg.steps.length) botMsg.steps = [{ k: 'text', t: botMsg.content }];
       store.save();
       setBusy(false);
       aborter = null;
@@ -1962,6 +2319,610 @@ button{font-family:inherit}
     return { init, applyFromMessage };
   })();
 
+  /* ---------- MCP: سيرفرات وأدوات خارجية ---------- */
+  const MCP = (() => {
+    'use strict';
+    const KEY = 'sanad.mcp.v1';
+    const PROTO = '2025-06-18';
+    const T_INIT = 20000;
+    const T_LIST = 25000;
+    const T_CALL = 60000;
+    const MAX_ROUNDS = 3;
+    const MAX_OUT = 6000;
+
+    const state = { servers: [] };
+    const sessions = new Map();
+    let rid = 0;
+    let listEl = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    /* ---- errors ---- */
+    function mErr(kind, message, extra) {
+      const e = new Error(message);
+      e.kind = kind;
+      if (extra) Object.assign(e, extra);
+      return e;
+    }
+
+    const KIND_TEXT = {
+      cors: 'السيرفر شغال، بس بيرفض الطلبات الجاية من صفحة ويب (CORS) — يا إما ده قيد من السيرفر نفسه، يا إما الرابط مش سيرفر MCP أصلاً. لو هو سيرفر MCP فعلاً فمحتاج بروكسي بيعدّي الطلب، ومش هينفع من المتصفح على طول.',
+      network: 'مفيش اتصال بالسيرفر. اتأكد إن الرابط مكتوب صح وإن السيرفر شغال.',
+      auth: 'السيرفر رفض الدخول. غالبًا محتاج توكن صح في خانة المفتاح، أو عندك صلاحية ناقصة.',
+      timeout: 'السيرفر ماردّش في الوقت المحدد.',
+      http: 'السيرفر ردّ بكود خطأ.',
+      rpc: 'السيرفر ردّ بخطأ من عنده.',
+      bad: 'الرابط ده مش سيرفر MCP شغال — مفيش رد initialize صالح.',
+      unknown: 'حصل خطأ وأنا بكلّم السيرفر.'
+    };
+
+    /* ---- storage ---- */
+    function load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.servers)) {
+            state.servers = p.servers.filter((s) => s && typeof s.url === 'string' && s.url);
+          }
+        }
+      } catch (e) { /* ignore */ }
+      state.servers.forEach((s) => {
+        if (!s.id) s.id = 's' + Math.random().toString(36).slice(2, 9);
+        if (s.enabled == null) s.enabled = true;
+        if (!Array.isArray(s.tools)) s.tools = [];
+        s.status = 'idle';
+        s.error = null;
+      });
+    }
+
+    function save() {
+      const clean = state.servers.map((s) => ({
+        id: s.id, label: s.label || '', url: s.url, token: s.token || '',
+        enabled: !!s.enabled, tools: s.tools || [], serverName: s.serverName || '',
+        status: s.status || '', error: s.error || null, checkedAt: s.checkedAt || 0
+      }));
+      try { localStorage.setItem(KEY, JSON.stringify({ servers: clean })); } catch (e) { /* quota */ }
+    }
+
+    function hostOf(url) {
+      try { return new URL(url).host; } catch (e) { return String(url).replace(/^https?:\/\//, '').split('/')[0] || 'سيرفر'; }
+    }
+
+    function shortName(s) {
+      const base = (s.label || s.serverName || hostOf(s.url)).trim();
+      return (base || 'server').replace(/[^\w\u0600-\u06FF.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'server';
+    }
+
+    /* ---- transport ---- */
+    async function reachable(url) {
+      try {
+        await fetch(url, {
+          method: 'POST', mode: 'no-cors', cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain' }, body: '{}'
+        });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function authHeader(token) {
+      const t = String(token || '').trim();
+      if (!t) return '';
+      return /^bearer\s/i.test(t) ? t : 'Bearer ' + t;
+    }
+
+    async function post(server, body, timeoutMs) {
+      const s = sessions.get(server.id) || {};
+      const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' };
+      if (s.sid) headers['Mcp-Session-Id'] = s.sid;
+      if (s.proto) headers['MCP-Protocol-Version'] = s.proto;
+      const auth = authHeader(server.token);
+      if (auth) headers['Authorization'] = auth;
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+      let res;
+      try {
+        res = await fetch(server.url, {
+          method: 'POST', headers, body: JSON.stringify(body),
+          signal: ctrl.signal, cache: 'no-store', credentials: 'omit', mode: 'cors'
+        });
+      } catch (e) {
+        clearTimeout(timer);
+        if (e && e.name === 'AbortError') throw mErr('timeout', 'السيرفر ماردّش في ' + Math.round(timeoutMs / 1000) + ' ثانية');
+        const alive = await reachable(server.url);
+        if (alive) throw mErr('cors', 'السيرفر شغال بس بيرفض طلبات المتصفح');
+        throw mErr('network', 'مفيش اتصال');
+      }
+
+      const sid = res.headers.get('mcp-session-id');
+      if (sid) { s.sid = sid; sessions.set(server.id, s); }
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+
+      if (res.status === 401 || res.status === 403) {
+        clearTimeout(timer);
+        try { res.body && res.body.cancel(); } catch (e) {}
+        throw mErr('auth', 'السيرفر رفض الدخول (' + res.status + ')');
+      }
+      if (ct.indexOf('text/html') > -1) {
+        clearTimeout(timer);
+        try { res.body && res.body.cancel(); } catch (e) {}
+        throw mErr('bad', 'الرابط ده بيرجّع صفحة ويب عادية (كود ' + res.status + ')، مش سيرفر MCP.');
+      }
+      if (!res.ok && ct.indexOf('text/event-stream') === -1) {
+        clearTimeout(timer);
+        const txt = await res.text().catch(() => '');
+        const clean = txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+        throw mErr('http', 'السيرفر ردّ ' + res.status + (clean ? ': ' + clean : ''));
+      }
+
+      const wantId = body && body.id;
+      let out = null;
+      try {
+        out = await readBody(res, wantId);
+      } finally {
+        clearTimeout(timer);
+      }
+      if (out && out.error) {
+        const em = (out.error && (out.error.message || out.error.code)) || 'خطأ';
+        throw mErr('rpc', String(em).slice(0, 300));
+      }
+      return out ? out.result : null;
+    }
+
+    async function readBody(res, wantId) {
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (ct.indexOf('text/event-stream') === -1 && ct.indexOf('json') > -1) {
+        const j = await res.json().catch(() => null);
+        return j;
+      }
+      if (!res.body) return null;
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let found = null;
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+          let i;
+          while ((i = buf.indexOf('\n\n')) > -1) {
+            const chunk = buf.slice(0, i);
+            buf = buf.slice(i + 2);
+            const data = chunk.split('\n')
+              .filter((l) => l.trim().slice(0, 5) === 'data:')
+              .map((l) => l.trim().slice(5).trim()).join('\n');
+            if (!data) continue;
+            let j = null;
+            try { j = JSON.parse(data); } catch (e) { continue; }
+            if (!j || typeof j !== 'object') continue;
+            if (j.id != null && wantId != null && j.id === wantId) { found = j; break; }
+            if (j.result !== undefined || j.error !== undefined) { if (!found) found = j; }
+          }
+          if (found && (found.id === wantId || wantId == null)) break;
+        }
+      } finally {
+        try { reader.cancel(); } catch (e) {}
+      }
+      return found;
+    }
+
+    /* ---- connect + tools ---- */
+    async function connect(server) {
+      sessions.delete(server.id);
+      server.status = 'connecting';
+      server.error = null;
+      paint();
+      try {
+        const init = await post(server, {
+          jsonrpc: '2.0', id: ++rid, method: 'initialize',
+          params: { protocolVersion: PROTO, capabilities: {}, clientInfo: { name: 'sanad', version: '1.0' } }
+        }, T_INIT);
+        if (!init) throw mErr('bad', 'مفيش رد initialize');
+        const s = sessions.get(server.id) || {};
+        s.proto = init.protocolVersion || PROTO;
+        sessions.set(server.id, s);
+        server.serverName = (init.serverInfo && init.serverInfo.name) || server.serverName || hostOf(server.url);
+
+        post(server, { jsonrpc: '2.0', method: 'notifications/initialized' }, 8000).catch(() => {});
+
+        const tools = [];
+        let cursor = null;
+        let guard = 0;
+        do {
+          const page = await post(server, { jsonrpc: '2.0', id: ++rid, method: 'tools/list', params: cursor ? { cursor } : {} }, T_LIST);
+          const list = (page && Array.isArray(page.tools)) ? page.tools : [];
+          list.forEach((t) => {
+            if (t && t.name) {
+              tools.push({
+                name: String(t.name),
+                title: t.title || '',
+                description: t.description || '',
+                schema: t.inputSchema || null
+              });
+            }
+          });
+          cursor = (page && page.nextCursor) || null;
+          guard++;
+        } while (cursor && guard < 10);
+
+        server.tools = tools;
+        server.status = 'ready';
+        server.error = null;
+        server.checkedAt = Date.now();
+      } catch (e) {
+        server.status = 'error';
+        server.error = { kind: e.kind || 'unknown', message: e.message || String(e) };
+        throw e;
+      } finally {
+        save();
+        paint();
+      }
+      return server.tools;
+    }
+
+    async function ensure(server) {
+      if (server.status === 'ready') return server.tools || [];
+      return connect(server);
+    }
+
+    async function callTool(server, toolName, args) {
+      const t0 = Date.now();
+      try {
+        const res = await post(server, {
+          jsonrpc: '2.0', id: ++rid, method: 'tools/call',
+          params: { name: toolName, arguments: args && typeof args === 'object' ? args : {} }
+        }, T_CALL);
+        const content = (res && Array.isArray(res.content)) ? res.content : [];
+        const text = content.map((c) => {
+          if (!c) return '';
+          if (c.type === 'text') return c.text || '';
+          if (c.type === 'image') return '[صورة من السيرفر]';
+          if (c.type === 'audio') return '[صوت من السيرفر]';
+          if (c.type === 'resource') {
+            const r = c.resource || {};
+            return '[مورد] ' + (r.uri || '') + (r.text ? '\n' + r.text : '');
+          }
+          if (c.type === 'resource_link') return '[رابط مورد] ' + (c.uri || c.name || '');
+          return '[' + (c.type || 'عنصر') + ']';
+        }).filter(Boolean).join('\n').trim();
+        const fallback = (res && res.structuredContent) ? JSON.stringify(res.structuredContent, null, 2) : '';
+        const out = (text || fallback || '(الأداة رجعت من غير محتوى)').slice(0, MAX_OUT);
+        return { ok: !(res && res.isError), text: out, isError: !!(res && res.isError), ms: Date.now() - t0 };
+      } catch (e) {
+        return {
+          ok: false, isError: true, kind: e.kind || 'unknown',
+          text: (e.kind && KIND_TEXT[e.kind] ? KIND_TEXT[e.kind] + '\n' : '') + (e.message || String(e)),
+          ms: Date.now() - t0
+        };
+      }
+    }
+
+    /* ---- tool index for the model ---- */
+    function schemaParams(schema) {
+      const props = schema && schema.properties;
+      if (!props || typeof props !== 'object') return '';
+      const req = Array.isArray(schema.required) ? schema.required : [];
+      return Object.keys(props).slice(0, 8).map((k) => {
+        const p = props[k] || {};
+        let type = p.type;
+        if (Array.isArray(type)) type = type.filter((x) => x !== 'null').join('|');
+        if (!type && p.anyOf) type = p.anyOf.map((x) => x && x.type).filter(Boolean).join('|');
+        if (!type && p.enum) type = 'اختيار';
+        const desc = p.description ? ' — ' + String(p.description).replace(/\s+/g, ' ').slice(0, 90) : '';
+        return k + ' (' + (type || 'قيمة') + (req.indexOf(k) > -1 ? '، مطلوب' : '') + ')' + desc;
+      }).join('; ');
+    }
+
+    function index() {
+      const rows = [];
+      state.servers.forEach((s) => {
+        if (!s.enabled || s.status !== 'ready') return;
+        (s.tools || []).forEach((t) => {
+          rows.push({ server: s, key: shortName(s) + '.' + t.name, tool: t });
+        });
+      });
+      return rows;
+    }
+
+    function promptSection() {
+      const rows = index();
+      if (!rows.length) return '';
+      const lines = ['أدوات خارجية (MCP) موصولة بالمستخدم، تقدر تستعملها لو محتاجها:'];
+      rows.forEach((r) => {
+        const d = String(r.tool.description || r.tool.title || '').replace(/\s+/g, ' ').slice(0, 220);
+        const params = schemaParams(r.tool.schema);
+        lines.push('- ' + r.key + ': ' + (d || 'أداة') + (params ? ' | المدخلات: ' + params : ''));
+      });
+      lines.push('طريقة الاستعمال: لو محتاج أداة، ردك كله يبقى بلوك كود واحد بالشكل ده ومتكتبش معاه أي حاجة تانية:');
+      lines.push('```mcp');
+      lines.push('{"tool":"' + rows[0].key + '","arguments":{}}');
+      lines.push('```');
+      lines.push('بعد البلوك اسكت. نتيجة الأداة هتوصلك في رسالة جاية باسم «نتيجة الأداة»، وساعتها كمّل ردك للمستخدم عادي.');
+      lines.push('استعمل بس الأدوات اللي في القائمة دي بأسمائها بالظبط. متخترعش أداة، ومتقولش إنك استعملت أداة من غير ما تستعملها فعلاً. لو الأداة فشلت، قول للمستخدم إنها فشلت وليه، ومتخترعش نتيجة.');
+      return lines.join('\n');
+    }
+
+    function findTool(key) {
+      const rows = index();
+      const k = String(key || '').trim();
+      let hit = rows.find((r) => r.key === k);
+      if (hit) return hit;
+      hit = rows.find((r) => r.key.toLowerCase() === k.toLowerCase());
+      if (hit) return hit;
+      hit = rows.find((r) => r.tool.name === k || r.tool.name.toLowerCase() === k.toLowerCase());
+      if (hit) return hit;
+      const tail = k.split('.').pop();
+      return rows.find((r) => r.tool.name === tail) || null;
+    }
+
+    /* ---- sheet ui ---- */
+    function paint() {
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      if (!state.servers.length) {
+        listEl.innerHTML = '<div class="mcp-empty">مفيش سيرفرات لسه. ضيف واحد من فوق أو جرّب واحد جاهز.</div>';
+        updateBadge();
+        return;
+      }
+      state.servers.forEach((s) => listEl.appendChild(card(s)));
+      updateBadge();
+    }
+
+    function card(s) {
+      const el = document.createElement('div');
+      el.className = 'mcp-card';
+      const st = s.status || 'idle';
+      const dot = st === 'ready' ? 'ok' : (st === 'error' ? 'err' : (st === 'connecting' ? 'run' : (s.enabled ? '' : 'off')));
+
+      const head = document.createElement('div');
+      head.className = 'mcp-card-head';
+      const d = document.createElement('span');
+      d.className = 'mcp-dot ' + dot;
+      const title = document.createElement('div');
+      title.className = 'mcp-card-title';
+      const nm = document.createElement('b');
+      nm.textContent = s.label || s.serverName || hostOf(s.url);
+      const sub = document.createElement('small');
+      const bits = [hostOf(s.url)];
+      if (st === 'ready') bits.push((s.tools || []).length + ' أداة');
+      else if (st === 'connecting') bits.push('بيتصل…');
+      else if (st === 'error') bits.push('مش متصل');
+      else bits.push('مش متأكد');
+      if (!s.enabled) bits.push('متوقف');
+      sub.textContent = bits.join(' · ');
+      title.appendChild(nm);
+      title.appendChild(sub);
+
+      const sw = document.createElement('label');
+      sw.className = 'mcp-switch';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!s.enabled;
+      cb.onchange = () => {
+        s.enabled = cb.checked;
+        save();
+        if (s.enabled && s.status !== 'ready') connect(s).catch(() => {});
+        paint();
+      };
+      const track = document.createElement('span');
+      sw.appendChild(cb);
+      sw.appendChild(track);
+
+      const btns = document.createElement('div');
+      btns.className = 'mcp-card-btns';
+      const refresh = document.createElement('button');
+      refresh.className = 'mini';
+      refresh.textContent = st === 'connecting' ? '…' : 'تحديث';
+      refresh.disabled = st === 'connecting';
+      refresh.onclick = () => { connect(s).catch(() => {}); };
+      const del = document.createElement('button');
+      del.className = 'mini danger';
+      del.textContent = 'حذف';
+      del.onclick = () => {
+        if (!confirm('تحذف ' + (s.label || s.serverName || hostOf(s.url)) + '؟')) return;
+        state.servers = state.servers.filter((x) => x.id !== s.id);
+        sessions.delete(s.id);
+        save();
+        paint();
+        toast('اتحذف');
+      };
+      btns.appendChild(refresh);
+      btns.appendChild(del);
+
+      head.appendChild(d);
+      head.appendChild(title);
+      head.appendChild(sw);
+      head.appendChild(btns);
+      el.appendChild(head);
+
+      if (s.error) {
+        const box = document.createElement('div');
+        box.className = 'mcp-err';
+        const k = s.error.kind || 'unknown';
+        const spec = (k === 'bad' || k === 'http' || k === 'rpc') ? String(s.error.message || '') : '';
+        const main = document.createElement('div');
+        main.className = 'mcp-err-main';
+        main.textContent = '⚠ ' + (spec || KIND_TEXT[k] || KIND_TEXT.unknown);
+        box.appendChild(main);
+        if (!spec && s.error.message) {
+          const det = document.createElement('details');
+          const sum = document.createElement('summary');
+          sum.textContent = 'تفاصيل';
+          const pre = document.createElement('div');
+          pre.className = 'mcp-err-det';
+          pre.textContent = s.error.message;
+          det.appendChild(sum);
+          det.appendChild(pre);
+          box.appendChild(det);
+        }
+        el.appendChild(box);
+      }
+
+      const tools = s.tools || [];
+      if (tools.length) {
+        const list = document.createElement('div');
+        list.className = 'mcp-tools';
+        tools.forEach((t) => {
+          const det = document.createElement('details');
+          const sum = document.createElement('summary');
+          const code = document.createElement('code');
+          code.textContent = t.name;
+          sum.appendChild(code);
+          if (t.title && t.title !== t.name) {
+            const sp = document.createElement('span');
+            sp.className = 'mcp-tool-title';
+            sp.textContent = ' — ' + t.title;
+            sum.appendChild(sp);
+          }
+          det.appendChild(sum);
+          if (t.description) {
+            const p = document.createElement('p');
+            p.textContent = String(t.description).slice(0, 600);
+            det.appendChild(p);
+          }
+          const props = (t.schema && t.schema.properties) || null;
+          if (props && Object.keys(props).length) {
+            const req = (t.schema.required || []);
+            const ul = document.createElement('ul');
+            ul.className = 'mcp-params';
+            Object.keys(props).forEach((k) => {
+              const pr = props[k] || {};
+              let type = pr.type;
+              if (Array.isArray(type)) type = type.filter((x) => x !== 'null').join('|');
+              if (!type && pr.anyOf) type = pr.anyOf.map((x) => x && x.type).filter(Boolean).join('|');
+              const li = document.createElement('li');
+              const c = document.createElement('code');
+              c.textContent = k;
+              li.appendChild(c);
+              const t2 = document.createElement('span');
+              t2.className = 'mcp-ptype';
+              t2.textContent = ' ' + (type || 'قيمة') + (req.indexOf(k) > -1 ? ' · مطلوب' : '');
+              li.appendChild(t2);
+              if (pr.description) {
+                const dd = document.createElement('span');
+                dd.className = 'mcp-pdesc';
+                dd.textContent = ' — ' + String(pr.description).replace(/\s+/g, ' ').slice(0, 160);
+                li.appendChild(dd);
+              }
+              ul.appendChild(li);
+            });
+            det.appendChild(ul);
+          }
+          list.appendChild(det);
+        });
+        el.appendChild(list);
+      } else if (s.status === 'ready') {
+        const none = document.createElement('div');
+        none.className = 'mcp-none';
+        none.textContent = 'السيرفر ده مش بيقدّم أدوات.';
+        el.appendChild(none);
+      }
+      return el;
+    }
+
+    function updateBadge() {
+      const btn = $('btnMcp');
+      if (!btn) return;
+      const n = index().length;
+      btn.classList.toggle('has-tools', n > 0);
+      btn.setAttribute('aria-label', n ? 'أدوات MCP — ' + n + ' أداة متاحة' : 'أدوات MCP');
+    }
+
+    function addFromForm() {
+      const urlEl = $('mcpUrl');
+      const nameEl = $('mcpName');
+      const tokEl = $('mcpToken');
+      let url = (urlEl.value || '').trim();
+      if (!url) { toast('اكتب رابط السيرفر الأول'); urlEl.focus(); return; }
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      let parsed;
+      try { parsed = new URL(url); } catch (e) { toast('الرابط مش صحيح'); return; }
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') { toast('الرابط لازم يبدأ بـ https'); return; }
+      const dup = state.servers.find((s) => s.url.replace(/\/+$/, '') === url.replace(/\/+$/, ''));
+      if (dup) { toast('السيرفر ده مضاف قبل كده'); return; }
+      const s = {
+        id: 's' + Math.random().toString(36).slice(2, 9),
+        url,
+        label: (nameEl.value || '').trim(),
+        token: (tokEl.value || '').trim(),
+        enabled: true,
+        tools: [],
+        serverName: '',
+        status: 'idle',
+        error: null,
+        checkedAt: 0
+      };
+      state.servers.push(s);
+      save();
+      urlEl.value = '';
+      nameEl.value = '';
+      tokEl.value = '';
+      const det = document.querySelector('.mcp-auth');
+      if (det) det.open = false;
+      paint();
+      toast('بجرّب الاتصال…');
+      connect(s).then((tools) => {
+        toast('اتصل: ' + (tools || []).length + ' أداة');
+      }).catch((e) => {
+        toast('مش قادر أتصل — شوف الرسالة تحت');
+      });
+    }
+
+    function open() {
+      const sh = $('mcpSheet');
+      if (!sh) return;
+      listEl = $('mcpServers');
+      paint();
+      sh.classList.add('on');
+      sh.setAttribute('aria-hidden', 'false');
+    }
+
+    function close() {
+      const sh = $('mcpSheet');
+      if (!sh) return;
+      sh.classList.remove('on');
+      sh.setAttribute('aria-hidden', 'true');
+    }
+
+    function init() {
+      const sh = $('mcpSheet');
+      if (!sh) return;
+      load();
+      listEl = $('mcpServers');
+      const closeBtn = $('mcpClose');
+      if (closeBtn) closeBtn.onclick = close;
+      sh.onclick = (e) => { if (e.target === sh) close(); };
+      const addBtn = $('mcpAddBtn');
+      if (addBtn) addBtn.onclick = addFromForm;
+      const urlEl = $('mcpUrl');
+      if (urlEl) urlEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addFromForm(); } });
+      Array.prototype.forEach.call(document.querySelectorAll('.mcp-preset'), (b) => {
+        b.onclick = () => {
+          $('mcpUrl').value = b.dataset.url || '';
+          $('mcpName').value = b.dataset.name || '';
+          addFromForm();
+        };
+      });
+      const b1 = $('btnMcp');
+      if (b1) b1.onclick = open;
+      const b2 = $('btnMcp2');
+      if (b2) b2.onclick = () => { if (typeof closeDrawer === 'function') closeDrawer(); open(); };
+      paint();
+      /* reconnect servers that were on, quietly */
+      state.servers.filter((s) => s.enabled).forEach((s) => {
+        setTimeout(() => { connect(s).catch(() => {}); }, 400);
+      });
+    }
+
+    return {
+      init, open, paint, promptSection, index, findTool, callTool, ensure, shortName,
+      servers: () => state.servers,
+      hasTools: () => index().length > 0
+    };
+  })();
+
   /* ---------- boot ---------- */
   async function checkBuild() {
     try {
@@ -1986,6 +2947,7 @@ button{font-family:inherit}
     renderMessages();
     renderDrawer();
     try { PROJ.init(); } catch (e) { /* projects unavailable */ }
+    try { MCP.init(); } catch (e) { /* mcp unavailable */ }
     try {
       const r = await fetch('./api/chat', { method: 'GET' });
       if (r.ok) {
