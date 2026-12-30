@@ -650,7 +650,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v18-20261229-1540';
+  const BUILD = 'v19-20261230-1354';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
@@ -673,14 +673,14 @@ button{font-family:inherit}
       body: (m, stream) => ({ model: 'free-ai', messages: m, stream, max_tokens: 1600, temperature: 0.7 })
     },
     {
-      name: 'free.ai',
-      url: 'https://api.free.ai/v1/chat/completions',
-      body: (m, stream) => ({ messages: m, stream, max_tokens: 1600, temperature: 0.7 })
-    },
-    {
       name: 'flm',
       url: 'https://flm.stonech.at/v1/chat/completions',
       body: (m, stream) => ({ model: 'auto', messages: m, stream, max_tokens: 1600, temperature: 0.7 })
+    },
+    {
+      name: 'free.ai',
+      url: 'https://api.free.ai/v1/chat/completions',
+      body: (m, stream) => ({ messages: m, stream, max_tokens: 1600, temperature: 0.7 })
     }
   ];
 
@@ -1078,32 +1078,58 @@ button{font-family:inherit}
     return provider;
   }
 
+  const FIRST_TOKEN_MS = 8000;
+  const ATTEMPT_MS = 45000;
+
   async function streamDirect(history, signal, onDelta) {
     let lastErr = null;
     for (const p of DIRECT) {
+      if (signal && signal.aborted) throw new DOMException('stopped', 'AbortError');
+      const ctrl = new AbortController();
+      let timedOut = false;
+      let gotFirst = false;
+      const onUserAbort = () => { try { ctrl.abort(); } catch (e) {} };
+      if (signal) signal.addEventListener('abort', onUserAbort, { once: true });
+      const firstTimer = setTimeout(() => {
+        if (!gotFirst) { timedOut = true; try { ctrl.abort(); } catch (e) {} }
+      }, FIRST_TOKEN_MS);
+      const hardTimer = setTimeout(() => {
+        timedOut = true;
+        try { ctrl.abort(); } catch (e) {}
+      }, ATTEMPT_MS);
       try {
         const res = await fetch(p.url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(p.body(history, true)),
-          signal
+          signal: ctrl.signal
         });
         if (!res.ok) throw new Error(p.name + ' ' + res.status);
         if (!res.body) throw new Error(p.name + ' no body');
         const reader = res.body.getReader();
         const dec = new TextDecoder();
-        let buf = '', got = false;
+        let buf = '';
+        let got = false;
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
+          if (ctrl.signal.aborted) throw new DOMException('aborted', 'AbortError');
           buf += dec.decode(value, { stream: true });
-          buf = parseSSE(buf + '\n\n', txt => { got = true; onDelta(txt); });
+          buf = parseSSE(buf + '\n\n', (txt) => {
+            if (!gotFirst) { gotFirst = true; clearTimeout(firstTimer); }
+            got = true;
+            onDelta(txt);
+          });
         }
         if (got) return p.name;
         throw new Error(p.name + ' empty');
       } catch (e) {
-        if (e && e.name === 'AbortError') throw e;
-        lastErr = e;
+        if (!timedOut && signal && signal.aborted) throw e;
+        lastErr = timedOut ? new Error(p.name + ' timeout') : e;
+      } finally {
+        clearTimeout(firstTimer);
+        clearTimeout(hardTimer);
+        if (signal) signal.removeEventListener('abort', onUserAbort);
       }
     }
     throw lastErr || new Error('all providers failed');
