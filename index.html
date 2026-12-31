@@ -532,6 +532,9 @@ button{font-family:inherit}
 .tool-call.bad .tc-out{color:#8d2b2b}
 [data-theme="dark"] .tool-call.bad .tc-out{color:#ffb4b4}
 
+.mcp-hint{font-size:11.5px;color:var(--muted);line-height:1.65;margin-top:4px}
+.mcp-hint code{background:var(--card-2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:11px;direction:ltr;display:inline-block}
+
 </style>
 </head>
 <body>
@@ -687,6 +690,7 @@ button{font-family:inherit}
     </div>
     <div class="mcp-body">
       <p class="mcp-intro">ضيف سيرفر MCP برابطه، وسند بيشوف اسمه وأدواته ويستعملها في الشات. السيرفر لازم يسمح للمتصفح إنه يكلّمه (CORS) — لو مش بيسمح، بنقولك بصراحة بدل ما نفضل نحاول.</p>
+      <p class="mcp-intro">دي خدمات مجانية من طرف تالت: ممكن تعمل rate limit أو تبطّأ أو تقف خالص في أي وقت، وسند مش مسؤول عنها. لو سيرفر وقع، شيله وضيف غيره.</p>
       <div class="mcp-add">
         <input id="mcpUrl" placeholder="https://server.example.com/mcp" inputmode="url" autocomplete="off" spellcheck="false">
         <input id="mcpName" placeholder="اسم للسيرفر (اختياري)" autocomplete="off">
@@ -700,8 +704,9 @@ button{font-family:inherit}
       <div class="mcp-presets">
         <div class="mcp-sub">سيرفرات مفتوحة بتشتغل من المتصفح — دوسة واحدة:</div>
         <button class="mcp-preset" data-url="https://mcp.deepwiki.com/mcp" data-name="DeepWiki">DeepWiki · تسأل عن كود أي مستودع على GitHub</button>
-        <button class="mcp-preset" data-url="https://learn.microsoft.com/api/mcp" data-name="Microsoft Learn">Microsoft Learn · توثيق مايكروسوفت وأزور الرسمي</button>
         <button class="mcp-preset" data-url="https://mcp.context7.com/mcp" data-name="Context7">Context7 · توثيق وأمثلة كود لأحدث إصدارات المكتبات</button>
+        <button class="mcp-preset" data-url="https://learn.microsoft.com/api/mcp" data-name="Microsoft Learn">Microsoft Learn · توثيق مايكروسوفت وأزور الرسمي</button>
+        <div class="mcp-hint">فيه سيرفرات تانية بتشتغل بس بطيئة في الاتصال (حوالي ١٠ ثواني قبل ما ترد) زي <code>https://gitmcp.io/owner/repo</code> — الصقها في الخانة اللي فوق واستنى.</div>
       </div>
       <div id="mcpServers" class="mcp-servers"></div>
       <div class="mcp-foot">الأدوات بتتنفّذ من متصفحك مباشرة للسيرفر اللي انت ضايفه، ومحدش بيعدّي في النص. اللي بيتبعت للسيرفر هو الطلب اللي الموديل كتبه. السيرفرات محفوظة على جهازك بس — اتمسحها من هنا في أي وقت.</div>
@@ -807,7 +812,7 @@ button{font-family:inherit}
   'use strict';
 
   const STORE = 'sanad.chats.v1';
-  const BUILD = 'v20-20261230-2255';
+  const BUILD = 'v21-20261231-0558';
   const SYS = [
     'انت مساعد ذكي اسمه «سند». المستخدم هو اللي بيسألك، وهو اللي بيكلمك — متسميهوش سند ولا تكلّمه كأنه هو سند.',
     'بتتكلم عربي بالمصري البسيط، وبتفهم العربي الفصحى والإنجليزي.',
